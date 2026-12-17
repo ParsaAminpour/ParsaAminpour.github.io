@@ -79,7 +79,7 @@
     var w = hero.clientWidth, h = hero.clientHeight, dpr = devicePixelRatio || 1;
     var stacked = w / h < 1.4;
     var bottom = text.offsetTop + text.offsetHeight;
-    var size = stacked ? Math.min(h / 225, w / 200, Math.max(1, (h - bottom) / 126)) : h / 225;
+    var size = stacked ? Math.max(1, Math.min(w / 184, (h - bottom) / 146)) : h / 225;
     var block = Math.max(1, stacked ? Math.floor(size * dpr + 0.15) : Math.round(size * dpr));
     S = block / dpr;
     W = Math.ceil(w / S); H = Math.ceil(h / S);
@@ -87,7 +87,8 @@
     canvas.style.width = W * S + 'px'; canvas.style.height = H * S + 'px';
     image = ctx.createImageData(W, H);
 
-    D = H - 60;                      // top of the desk
+    // Top of the desk. Under the text, the window and the floor share the height that is left.
+    D = H - (stacked ? Math.round(Math.max(30, Math.min(60, ((h - bottom) / S - 82) * 0.4))) : 60);
     var gutter = parseFloat(getComputedStyle(hero).paddingLeft) / S;
     // Beside the text: line up with the page edge, but stay clear of the headline and the board.
     var photo = text.querySelector('.avatar'), title = text.querySelector('h1');
@@ -96,7 +97,7 @@
     cx = Math.round(stacked ? W / 2 : Math.min(W - 81, Math.max(free, W - Math.max(gutter, 12) - 79)));
     mon = { x: cx - 79, y: D - 57, w: 77, h: 49 };
     term = { x: cx + 2, y: D - 57, w: 77, h: 49 };
-    var top = Math.round(stacked ? bottom / S + 13 : Math.max(60 / S + 5, mon.y - 84));
+    var top = Math.round(stacked ? bottom / S + 16 : Math.max(60 / S + 5, mon.y - 84));
     win = { x: cx - 66, y: top, w: 132, h: mon.y - 9 - top };
     if (win.h < 24) win = null;
 
@@ -112,23 +113,25 @@
 
     // Things on the desk go in from the monitors outwards, as far as there is room.
     var left = cx - 79, right = W - (cx + 79);
-    lampX = left >= 18 ? left - 13 : null;
+    lampX = left >= 10 ? left - 13 : null;
     scopeX = left > 75 ? left - 60 : null;
     catX = left > 108 ? left - 92 : right >= 18 ? cx + 79 + Math.min(16, right >> 1) : null;
     rackX = left > 60 ? Math.max(6, Math.round(left * 0.22)) : null;
     floorRack = right >= 39 ? cx + 79 + Math.round((right - 36) / 2) : null;
+    if (stacked && D - 88 < bottom / S + 16) floorRack = null;   // never behind the text
     if (floorRack && catX > cx) catX = null;
     // sharp text layer over both monitors, in screen pixels
     var wide = term.x + term.w - mon.x;
     screens.width = wide * block; screens.height = mon.h * block;
     screens.style.left = mon.x * S + 'px'; screens.style.top = h - (H - mon.y) * S + 'px';
     screens.style.width = wide * S + 'px'; screens.style.height = mon.h * S + 'px';
-    type = { size: Math.max(10, Math.min(15, S * 3.3)), dpr: dpr, block: block };
+    type = { size: Math.max(11, Math.min(15, S * 3.3)), dpr: dpr, block: block };
     type.font = type.size + 'px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
     type.line = Math.round(type.size * 1.38); type.pad = 2 * S;
     pen.font = type.font; type.char = pen.measureText('M').width;
     COLS = Math.floor((73 * S - type.pad * 2) / type.char);
     ROWS = Math.max(2, Math.floor((39 * S - 4) / type.line) - 1);
+    lines = [].concat.apply([], lines.map(wrap)); queue = [].concat.apply([], queue.map(wrap));   // a turned phone has fewer columns
 
     // the text field lies exactly over the pixel terminal
     field.style.left = term.x * S + 'px'; field.style.top = h - (H - term.y) * S + 'px';
@@ -196,8 +199,8 @@
     }
     if (rackX !== null) rack(rackX, D + 13, 46, H - D - 20);
     if (floorRack !== null) { rack(floorRack, D - 88, 36, 81 + H - D); }
-    // paper bin on the right
-    var bin = cx + 58;
+    // paper bin on the right, when the floor is tall enough
+    var bin = H - D > 44 ? cx + 58 : W;
     for (j = 0; j < 22; j++) for (x = 0; x < 20; x++) if ((x + j) % 3 && x > j / 8 && x < 20 - j / 8) px(bin + x, H - 27 + j, 0x3c4854);
     round(bin + 3, H - 32, 8, 7, 3, 0x9aa7b0); round(bin + 9, H - 30, 7, 6, 3, 0x7e8b95);
 
