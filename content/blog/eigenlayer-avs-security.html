@@ -1,0 +1,64 @@
+---
+title: "What does \"secure\" mean in the context of EigenLayer AVS?"
+date: 2026-05-19
+url: "/blog/eigenlayer-avs-security.html"
+year: "2025"
+read: "8 min read"
+topics: ["EigenLayer", "AVS", "Ethereum", "Restaking"]
+cover: "images/eigenlayer-header.png"
+coverAlt: "EigenLayer AVS security"
+---
+
+    <p>EigenLayer introduced a concept that sounded almost too good to be true: take your already-staked ETH and use it to secure other networks simultaneously, without re-locking or duplicating your capital. The protocol calls this restaking, and the networks built on top of it are called Actively Validated Services (AVSs).</p>
+
+    <p>But there's a word that gets thrown around constantly in EigenLayer documentation and marketing material that deserves more scrutiny. That word is <strong>secure</strong>. When someone says an AVS is "secured by EigenLayer," what does that actually mean? What is being secured, against what threat, and by whom?</p>
+
+    <h2 id="the-classic-meaning-of-secure">The classic meaning of "secure"</h2>
+
+    <p>In traditional proof-of-stake systems, a network is considered secure when attacking it is economically irrational. Ethereum, for instance, requires an attacker to acquire and stake a majority of ETH. If they misbehave, their stake gets slashed, meaning destroyed. The cost of attacking the network exceeds any potential gain, so rational actors don't try.</p>
+
+    <p>This is the foundation: <strong>security = economic cost of attack</strong>. The higher the value at stake, the harder it is to corrupt the validators, and the safer the network.</p>
+
+    <h2 id="what-eigenlayer-borrows-from-this-model">What EigenLayer borrows from this model</h2>
+
+    <p>EigenLayer extends Ethereum's staking mechanism by letting ETH stakers opt into additional slashing conditions. When a restaker opts into an AVS, they are essentially saying: "I will run your validation software honestly, and if I cheat, you may slash my ETH."</p>
+
+    <p>This is the mechanism through which an AVS becomes "secured." The AVS doesn't have its own token, its own validator set bootstrapped from scratch, or its own economic base. Instead, it borrows Ethereum's pooled stake as the economic backstop for honest behavior.</p>
+
+    <p>So when EigenLayer says an AVS is secured, it means: <strong>operators running AVS tasks have ETH at stake, and provable misbehavior results in slashing of that ETH.</strong></p>
+
+    <h2 id="what-secure-does-not-mean">What "secure" does not mean</h2>
+
+    <p>This is where things get more nuanced. EigenLayer security is not equivalent to Ethereum L1 security. A few important distinctions:</p>
+
+    <p><strong>The stake is shared, not dedicated.</strong> The same restaked ETH can back multiple AVSs simultaneously. If an operator is slashed by one AVS, the reduced stake potentially weakens their commitment to all others. This creates systemic interdependencies that are still being studied and modeled.</p>
+
+    <p><strong>Slashing requires proof.</strong> An AVS can only slash an operator if it can produce a cryptographic proof of misbehavior that EigenLayer's contracts accept. If the AVS logic is off-chain and not verifiable on-chain, slashing becomes difficult or impossible to enforce. Security is only as strong as the slashing conditions are well-defined and auditable.</p>
+
+    <p><strong>Operator selection is not trustless by default.</strong> AVSs must attract operators willing to opt in. A low-value or unproven AVS may only attract a small operator set with modest stake, providing a very thin security margin compared to what the "secured by EigenLayer" label might imply.</p>
+
+    <h2 id="the-trust-hierarchy-in-practice">The trust hierarchy in practice</h2>
+
+    <p>When you use an AVS (say, a data availability layer, an oracle network, or a cross-chain bridge), you are trusting a chain of components:</p>
+
+    <ul>
+      <li>That the AVS's slashing conditions are correctly implemented and audited</li>
+      <li>That enough reputable operators with meaningful stake have opted in</li>
+      <li>That EigenLayer's core contracts faithfully enforce slashing when conditions are met</li>
+      <li>That the aggregated restaked ETH backing the AVS is large enough to make attacks economically irrational</li>
+    </ul>
+
+    <p>All four of these can fail independently. The word "secure" in EigenLayer's context is really shorthand for: <strong>this AVS inherits cryptoeconomic incentives from Ethereum stakers, subject to the above constraints.</strong></p>
+
+    <h2 id="why-this-matters-for-avs-builders">Why this matters for AVS builders</h2>
+
+    <p>If you're building an AVS, the framing of "secured by EigenLayer" comes with real engineering responsibilities. Your slashing logic must be airtight, because vague or ambiguous conditions create disputes that undermine the economic guarantee. Your operator onboarding strategy matters as much as your protocol design. And your security budget (the total ETH attributable to your AVS) needs to exceed the value of what you're protecting.</p>
+
+    <p>A bridge securing $500M in cross-chain liquidity backed by only $20M in restaked ETH is not secure in any meaningful sense, regardless of what the marketing says. The math has to work.</p>
+
+    <h2 id="the-honest-summary">The honest summary</h2>
+
+    <p>EigenLayer's restaking model is a genuine innovation. It solves the cold-start problem for new networks by letting them skip the painful process of bootstrapping a validator set and native token from zero. The cryptoeconomic security it provides is real, but it is bounded, conditional, and context-dependent.</p>
+
+    <p>When someone tells you an AVS is "secured by EigenLayer," the right follow-up questions are: how much ETH is actually at stake for this specific AVS, how many independent operators have opted in, and are the slashing conditions formally specified and verifiable? Those answers tell you far more than the label does.</p>
+

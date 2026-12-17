@@ -3,7 +3,7 @@ title = "Parsa Amini"
 languageCode = "en"
 defaultContentLanguage = "en"
 
-# No theme — using custom layouts
+# No theme, using custom layouts
 # theme = ""
 
 [params]

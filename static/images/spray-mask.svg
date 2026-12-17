@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1000" viewBox="0 0 900 1000" preserveAspectRatio="none">
+  <!-- Solid at the top, breaking up into paint speckle towards the bottom. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".3" stop-color="#fff" stop-opacity="1"/>
+      <stop offset=".92" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="spray" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4" result="noise"/>
+      <feComposite in="SourceAlpha" in2="noise" operator="arithmetic" k2="1.5" k3="1" k4="-.85" result="mix"/>
+      <feComponentTransfer><feFuncR type="linear" slope="0" intercept="1"/><feFuncG type="linear" slope="0" intercept="1"/><feFuncB type="linear" slope="0" intercept="1"/><feFuncA type="linear" slope="5" intercept="-.6"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="900" height="1000" fill="url(#g)" filter="url(#spray)"/>
+</svg>

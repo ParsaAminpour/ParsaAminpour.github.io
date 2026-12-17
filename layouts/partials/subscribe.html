@@ -1,0 +1,18 @@
+<form class="subscribe" action="https://github.us9.list-manage.com/subscribe/post" method="post" target="news-frame">
+  <input type="hidden" name="u" value="48e0169bdbb1c881a28632343">
+  <input type="hidden" name="id" value="92ef179938">
+  <input type="email" name="EMAIL" placeholder="your@email.com" aria-label="Email address" autocomplete="email" required>
+  <button class="button" type="submit">Subscribe</button>
+</form>
+<p class="subscribed" role="status"></p>
+<iframe name="news-frame" title="Newsletter signup" hidden></iframe>
+<script>
+  // The form posts to Mailchimp in the hidden frame; swap in the confirmation here.
+  document.querySelector('.subscribe').addEventListener('submit', function (e) {
+    var form = e.target;
+    setTimeout(function () {
+      form.style.display = 'none';
+      document.querySelector('.subscribed').textContent = "You're in! New articles will land in your inbox.";
+    });
+  });
+</script>

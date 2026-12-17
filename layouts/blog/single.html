@@ -1,0 +1,113 @@
+{{- $self := .RelPermalink -}}
+{{- /* Published articles, in homepage order, starting after this one. */ -}}
+{{- $before := slice }}{{ $after := slice }}{{ $found := false -}}
+{{- range .Site.Data.posts -}}
+  {{- if eq (printf "/%s" .url) $self }}{{ $found = true -}}
+  {{- else if ne .read "Coming soon" -}}
+    {{- if $found }}{{ $after = $after | append . }}{{ else }}{{ $before = $before | append . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $more := $after }}{{ range $before }}{{ $more = $more | append . }}{{ end -}}
+{{- $slug := path.BaseName .Params.url -}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>{{ .Title }} | {{ .Site.Title }}</title>
+{{ partial "head.html" . }}
+<meta property="og:title" content="{{ .Title }}">
+<meta property="og:type" content="article">
+<meta property="og:image" content="{{ printf "blog/%s" .Params.cover | absURL }}">
+<meta name="twitter:card" content="summary_large_image">
+{{- if .Params.code }}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+{{- end }}
+{{- if .Params.math }}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+{{- end }}
+<link rel="stylesheet" href="/css/article.css">
+</head>
+<body>
+
+<header class="bar">
+  <a href="/#writing" class="back">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 12L6 8l4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Back
+  </a>
+  <a class="bar-title" href="#top" tabindex="-1" aria-hidden="true">{{ .Title }}</a>
+  {{ partial "theme-toggle.html" . }}
+</header>
+
+{{ if .Params.comingSoon -}}
+<main class="soon" id="top">
+  <div class="soon-text">
+    <p class="soon-label">Coming soon</p>
+    <h1>{{ .Title }}</h1>
+    <p>This article is being written. Check back soon or follow me on <a class="mark" href="https://x.com/megaparsa" target="_blank" rel="noreferrer">X</a> for updates.</p>
+    <h2>Get new articles in your inbox</h2>
+    {{ partial "subscribe.html" . }}
+  </div>
+  <div class="soon-art" style="view-transition-name:{{ $slug | safeCSS }}"><img src="/blog/{{ .Params.cover }}" alt="{{ .Params.coverAlt }}"></div>
+</main>
+{{- else -}}
+{{ $headings := findRESubmatch `<h2 id="([^"]+)">(.*?)</h2>` .Content -}}
+<main id="top">
+  <header class="intro">
+    <h1>{{ .Title }}</h1>
+    <p class="meta"><span>{{ .Params.year }}</span><span>{{ .Params.read }}</span></p>
+  </header>
+  {{ $size := imageConfig (printf "static/blog/%s" .Params.cover) -}}
+  <img class="cover" src="/blog/{{ .Params.cover }}" alt="{{ .Params.coverAlt }}" width="{{ $size.Width }}" height="{{ $size.Height }}" style="view-transition-name:{{ $slug | safeCSS }}">
+  <div class="columns">
+    {{ if $headings -}}
+    <nav class="contents" aria-label="Contents">
+      <ol>
+        {{- range $headings }}
+        <li><a href="#{{ index . 1 }}">{{ index . 2 | safeHTML }}</a></li>
+        {{- end }}
+      </ol>
+    </nav>
+    {{- end }}
+    <article class="content">
+{{ .Content }}
+    </article>
+  </div>
+  <div class="end">
+    <p class="topics">{{ range .Params.topics }}<span>{{ . }}</span>{{ end }}</p>
+    {{ with .Params.xPost -}}
+    <a class="x-post" href="{{ . }}" target="_blank" rel="noreferrer">
+      <span class="x-head">
+        <img src="/images/avatar.jpg" alt="" width="44" height="44">
+        <span><b>Parsa Amini</b><span>@megaparsa</span></span>
+        {{ partial "x-logo.html" $ }}
+      </span>
+      <span class="x-title">{{ $.Title }}</span>
+      <img class="x-art" src="/blog/{{ $.Params.cover }}" alt="" loading="lazy">
+      <span class="x-foot"><span>Originally published on X</span><b>Read the full thread</b></span>
+    </a>
+    {{- end }}
+  </div>
+</main>
+{{- end }}
+
+<section class="more">
+  {{- range first (cond (eq .Params.comingSoon true) 3 1) $more }}
+  <a href="/{{ .url }}">
+    <img src="/{{ .image }}" alt="" loading="lazy" style="view-transition-name:{{ path.BaseName .url | safeCSS }}">
+    <span>
+      {{ if not $.Params.comingSoon }}<span class="more-label">Next article</span>{{ end }}
+      <b>{{ .title }}</b>
+      <span class="more-read">{{ .read }}</span>
+    </span>
+  </a>
+  {{- end }}
+</section>
+
+<script src="/js/article.js"></script>
+{{- if .Params.code }}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-solidity.min.js"></script>
+{{- end }}
+</body>
+</html>

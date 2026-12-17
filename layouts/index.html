@@ -1,1 +1,192 @@
-{{ readFile "static/index.html" | safeHTML }}
+<!DOCTYPE html>
+<html lang="en" class="over-hero">
+<head>
+<title>{{ .Site.Title }}</title>
+<meta name="description" content="{{ .Site.Params.description }}">
+<meta name="theme-color" content="#0e151b">
+<meta property="og:title" content="{{ .Site.Title }}">
+<meta property="og:description" content="{{ .Site.Params.description }}">
+<meta property="og:image" content="{{ "images/avatar.jpg" | absURL }}">
+{{ partial "head.html" . }}<link rel="stylesheet" href="/css/home.css">
+<script>
+  // Arriving at a section (the Back link of an article): show nothing until the page
+  // can start there, so it never flashes the top and scrolls down.
+  if (location.hash.length > 1) {
+    document.documentElement.classList.add('arriving');
+    document.write('<link rel="expect" href="#contact" blocking="render">');
+  }
+</script>
+</head>
+<body id="top">
+
+<header class="bar">
+  <a class="home" href="#top">Parsa<span> Amini</span></a>
+  <a href="#about">About</a>
+  <a href="#work">Work</a>
+  <a href="#writing">Blog</a>
+  <a href="#contact">Contact</a>
+  {{ partial "theme-toggle.html" . }}
+</header>
+
+<main>
+  <section class="hero">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <canvas id="screens" aria-hidden="true"></canvas>
+    <input id="terminal" type="text" aria-label="Terminal. Type help for a list of commands." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="60">
+    <div id="terminal-log" role="log" aria-label="Terminal output"></div>
+    <div class="hero-text">
+      <img class="avatar" src="/images/avatar.jpg" alt="Parsa Amini" width="84" height="84">
+      <h1>Hi, I'm Parsa</h1>
+      <p>Blockchain &amp; backend engineer.<br>I love building serious infrastructure.</p>
+    </div>
+  </section>
+
+  <section class="section about" id="about">
+    <h2>About</h2>
+    <p>I've been writing code for 6 years, starting at 15. I went through a lot of areas (backend, frontend, blockchain, embedded) which gave me a decent sense of how things connect. These days I'm focused on backend and blockchain engineering, about 4 years in. I like digging into architecture and system design more than anything else. Currently building <strong>Wisp</strong>, a private off-ramp payment gateway with fiat coverage and a privacy layer.</p>
+  </section>
+
+  <section class="section" id="work">
+    <h2>Work Experience</h2>
+    <div>
+      {{- range $i, $job := .Site.Data.experience }}
+      <details class="job"{{ if eq $i 0 }} open{{ end }}>
+        <summary>
+          <div class="logo"{{ with .bg }} style="background:{{ . | safeCSS }}"{{ end }}><img src="{{ .logo }}" alt="" width="48" height="48" style="object-fit:{{ .fit | safeCSS }}" loading="lazy"></div>
+          <div>
+            <h3><span>{{ .name }}</span></h3>
+            <div class="role">{{ .role }}</div>
+          </div>
+          <span class="status {{ .status }}">{{ .status }}</span>
+          <svg class="plus" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </summary>
+        <div class="job-body">
+          <p>{{ .desc }}</p>
+          {{- with .url }}
+          <a class="mark" href="{{ . }}" target="_blank" rel="noreferrer">{{ (urls.Parse .).Host }}{{ if eq (urls.Parse .).Host "x.com" }}{{ (urls.Parse .).Path }}{{ end }}</a>
+          {{- end }}
+        </div>
+      </details>
+      {{- end }}
+    </div>
+  </section>
+
+  <section class="section" id="skills">
+    <div>
+      <h2>Skills</h2>
+      <p class="skill-note" id="skill-note" aria-live="polite">{{ with index (index .Site.Data.skills 0).items 0 }}<strong>{{ .name }}</strong> <span>{{ .note }}</span>{{ end }}</p>
+    </div>
+    <dl class="skills">
+      {{- range $g, $group := .Site.Data.skills }}
+      <div>
+        <dt>{{ .group }}</dt>
+        <dd>
+          {{- range $i, $skill := .items }}
+          <button type="button" aria-pressed="{{ if and (eq $g 0) (eq $i 0) }}true{{ else }}false{{ end }}" data-note="{{ .note }}">{{ .name }}</button>
+          {{- end }}
+        </dd>
+      </div>
+      {{- end }}
+    </dl>
+  </section>
+
+  <section class="section writing" id="writing">
+    <h2>Publications</h2>
+    <p class="intro">Technical articles on architecture, web3 systems, and engineering decisions. Practical and opinionated.</p>
+    <ul class="posts">
+      {{- range $i, $post := .Site.Data.posts }}
+      <li{{ if eq $i 0 }} class="lead-post"{{ end }}>
+        <a class="post" href="{{ .url }}">
+          <div class="art"><img src="{{ .image }}" alt="" loading="lazy" style="view-transition-name:{{ path.BaseName .url | safeCSS }}"></div>
+          <div>
+            <h3><span>{{ .title }}</span></h3>
+            <div class="read">{{ .read }}</div>
+            {{- if eq $i 0 }}
+            <span class="button">Read article</span>
+            {{- end }}
+          </div>
+        </a>
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+
+  <section class="section news">
+    <h2>Get new articles in your inbox</h2>
+    <div>
+      <p class="intro">Technical deep-dives on web3, architecture, and engineering. No spam.</p>
+      {{ partial "subscribe.html" . }}
+    </div>
+  </section>
+</main>
+
+<section class="contact" id="contact">
+  <h2>Get in Touch</h2>
+  <p>Want to chat? Shoot me a DM <a href="https://x.com/megaparsa" target="_blank" rel="noreferrer">on Twitter</a> and I'll get back to you.</p>
+  <ul class="social">
+    <li><a href="https://github.com/ParsaAminpour" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6.02 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3"/></svg>GitHub</a></li>
+    <li><a href="https://x.com/megaparsa" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>X</a></li>
+    <li><a href="https://medium.com/@parsaamini" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="6.8" cy="12" rx="6.8" ry="6.8"/><ellipse cx="17.6" cy="12" rx="3.4" ry="6.4"/><ellipse cx="22.8" cy="12" rx="1.2" ry="5.7"/></svg>Medium</a></li>
+    <li><a href="https://t.me/antonyjnr" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.5 2.6 1.9 10.6c-1 .4-1 1.7.1 2l5.2 1.6 2 6.2c.3.9 1.4 1.1 2 .4l2.8-2.9 5.1 3.8c.7.5 1.7.1 1.9-.8L24 4c.2-1-.7-1.8-1.5-1.4zM9.9 14.9l-.5 3.6-1.5-4.9L19 6.5z"/></svg>Telegram</a></li>
+  </ul>
+  <footer>
+    <a href="#top">/</a>
+    <a href="#writing">/posts</a>
+    <a href="https://github.com/ParsaAminpour">github</a>
+    <a href="https://x.com/megaparsa">X</a>
+    <a href="https://medium.com/@parsaamini">medium</a>
+    <a href="https://t.me/antonyjnr">telegram</a>
+    <small>© {{ now.Year }} Parsa Amini</small>
+  </footer>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      if (!root.classList.contains('arriving')) return;
+      var place = document.getElementById(location.hash.slice(1));
+      if (place) place.scrollIntoView({ behavior: 'instant' });
+      if (scrollY > 24) root.classList.remove('over-hero');
+      root.classList.remove('arriving');
+    })();
+  </script>
+</section>
+
+{{- $jobs := slice }}{{ range .Site.Data.experience }}{{ $jobs = $jobs | append (dict "name" .name "status" .status) }}{{ end }}
+{{- $skills := slice }}{{ range .Site.Data.skills }}{{ $items := slice }}{{ range .items }}{{ $items = $items | append .name }}{{ end }}{{ $skills = $skills | append (dict "group" .group "items" $items) }}{{ end }}
+{{- $posts := slice }}{{ range .Site.Data.posts }}{{ $posts = $posts | append (dict "title" .title "url" .url) }}{{ end }}
+<script type="application/json" id="terminal-data">{{ dict "jobs" $jobs "skills" $skills "posts" $posts | jsonify | safeJS }}</script>
+<script src="/js/portraits.js"></script>
+<script src="/js/scene.js"></script>
+<script>
+  // The top bar is see-through only at the very top of the page.
+  function updateBar() { document.documentElement.classList.toggle('over-hero', scrollY < 24); }
+  addEventListener('scroll', updateBar, { passive: true });
+  updateBar();
+
+  // Show the note of the skill being pointed at, tapped or focused.
+  var skills = document.querySelector('.skills');
+  ['pointerover', 'focusin', 'click'].forEach(function (type) {
+    skills.addEventListener(type, function (e) {
+      var button = e.target.closest('button');
+      if (!button) return;
+      skills.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
+      button.setAttribute('aria-pressed', 'true');
+      document.querySelector('#skill-note strong').textContent = button.textContent;
+      document.querySelector('#skill-note span').textContent = button.dataset.note;
+    });
+  });
+
+  // Underline the section being read in the top bar.
+  var links = document.querySelectorAll('.bar a[href^="#"]:not(.home)');
+  var seen = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      links.forEach(function (link) {
+        if (link.hash !== '#' + entry.target.id) return;
+        if (entry.isIntersecting) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+    });
+  }, { rootMargin: '-35% 0px -64% 0px' });
+  links.forEach(function (link) { seen.observe(document.querySelector(link.hash)); });
+</script>
+</body>
+</html>

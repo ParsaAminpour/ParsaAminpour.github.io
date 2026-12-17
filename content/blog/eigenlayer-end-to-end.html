@@ -1,244 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EigenCloud Under the Hood: From Restaking to Verifiable Cloud — Parsa Amini</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: hsl(210, 11.1%, 3.53%);
-    color: #ededed;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-  }
-  a { color: inherit; text-decoration: none; }
-  ::selection { background: #ededed; color: hsl(210,11.1%,3.53%); }
-  ::-webkit-scrollbar { width: 8px; }
-  ::-webkit-scrollbar-track { background: hsl(210,11.1%,3.53%); }
-  ::-webkit-scrollbar-thumb { background: #d0c7b8; border-radius: 4px; }
-
-  .container {
-    max-width: 680px;
-    margin: 0 auto;
-    padding: 64px 24px 120px;
-  }
-
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: #a1a1a8;
-    font-weight: 500;
-    margin-bottom: 28px;
-    transition: color 0.15s;
-  }
-  .back:hover { color: #ededed; }
-  .back svg { width: 14px; height: 14px; }
-
-  .meta {
-    font-size: 13px;
-    color: #6b6b75;
-    margin-bottom: 16px;
-    display: flex;
-    gap: 12px;
-  }
-  .meta span::after { content: '·'; margin-left: 12px; }
-  .meta span:last-child::after { content: ''; }
-
-  h1 {
-    font-size: 36px;
-    font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: -0.03em;
-    color: #ededed;
-    margin-bottom: 20px;
-  }
-
-  .tag {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 600;
-    color: #a1a1a8;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.08);
-    padding: 3px 10px;
-    border-radius: 999px;
-    margin-right: 6px;
-  }
-  .tags { margin-bottom: 32px; }
-
-  /* ── Lead paragraph ── */
-  .lead {
-    font-size: 17px;
-    line-height: 1.8;
-    color: #c8c8cc;
-    margin-bottom: 40px;
-  }
-
-  /* ── Section headings with counter ── */
-  .content h2 {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    font-size: 21px;
-    font-weight: 700;
-    color: #ededed;
-    letter-spacing: -0.02em;
-    margin: 48px 0 16px;
-  }
-  .content h2 .num {
-    font-size: 11px;
-    font-weight: 700;
-    color: #6b6b75;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    flex-shrink: 0;
-    padding-top: 2px;
-  }
-
-  /* ── Body copy ── */
-  .content p {
-    font-size: 15px;
-    color: #a1a1a8;
-    line-height: 1.8;
-    margin-bottom: 8px;
-  }
-  .content p strong { color: #ededed; font-weight: 600; }
-
-  /* ── Inline code ── */
-  .content code {
-    font-family: 'SF Mono', 'Fira Code', monospace;
-    font-size: 12.5px;
-    background: rgba(255,255,255,0.07);
-    color: #d0c7b8;
-    padding: 2px 7px;
-    border-radius: 5px;
-    border: 1px solid rgba(255,255,255,0.07);
-  }
-
-  /* ── Callout boxes ── */
-  .callout {
-    margin: 28px 0;
-    padding: 18px 20px;
-    border-radius: 10px;
-    border-left: 3px solid;
-    font-size: 14px;
-    line-height: 1.7;
-  }
-  .callout.insight {
-    background: rgba(99, 102, 241, 0.07);
-    border-color: rgba(99, 102, 241, 0.5);
-    color: #c4c4f0;
-  }
-  .callout.warning {
-    background: rgba(245, 158, 11, 0.07);
-    border-color: rgba(245, 158, 11, 0.5);
-    color: #e8d5a3;
-  }
-  .callout .callout-label {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-    opacity: 0.7;
-  }
-
-  /* ── Pull quote ── */
-  .pullquote {
-    margin: 36px 0;
-    padding: 0 0 0 24px;
-    border-left: 2px solid rgba(255,255,255,0.15);
-    font-size: 18px;
-    font-weight: 600;
-    color: #ededed;
-    line-height: 1.5;
-    letter-spacing: -0.02em;
-  }
-
-  /* ── Math blocks ── */
-  .math-block {
-    overflow-x: auto;
-    padding: 16px 0;
-    scrollbar-width: none;
-  }
-  .math-block::-webkit-scrollbar { display: none; }
-
-  @media (max-width: 600px) {
-    h1 { font-size: 26px; }
-    .container { padding: 40px 20px 80px; }
-    .lead { font-size: 15px; }
-    .content h2 { font-size: 18px; }
-    .pullquote { font-size: 16px; }
-  }
-
-  /* ── Lightbox ── */
-  .content img { cursor: zoom-in; }
-  #lightbox {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 999;
-    background: rgba(0,0,0,0.85);
-    backdrop-filter: blur(6px);
-    align-items: center;
-    justify-content: center;
-    padding: 32px;
-  }
-  #lightbox.open { display: flex; }
-  #lightbox img {
-    max-width: 90vw;
-    max-height: 88vh;
-    border-radius: 10px;
-    box-shadow: 0 32px 80px rgba(0,0,0,0.6);
-    animation: lb-in 0.2s ease;
-    cursor: zoom-out;
-  }
-  @keyframes lb-in {
-    from { opacity: 0; transform: scale(0.95); }
-    to   { opacity: 1; transform: scale(1); }
-  }
-</style>
-</head>
-<body>
-<div id="lightbox"><img id="lightbox-img" src="" alt=""></div>
-<div class="container">
-
-  <a href="../index.html" class="back">
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
-      <path d="M10 12L6 8l4-4" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    Back
-  </a>
-
-  <div class="meta">
-    <span>2026</span>
-    <span>15 min read</span>
-  </div>
-
-  <h1>EigenCloud Under the Hood: From Restaking to Verifiable Cloud</h1>
-
-  <div class="tags">
-    <span class="tag">EigenLayer</span>
-    <span class="tag">Restaking</span>
-    <span class="tag">AVS</span>
-    <span class="tag">Ethereum</span>
-  </div>
-
-  <div style="position:relative;margin-bottom:40px;">
-    <img src="images/eigenlayer-e2e-header.png" alt="EigenLayer End to End" style="width:100%;display:block;border-radius:12px;">
-    <div style="position:absolute;left:0;right:0;top:0;bottom:-2px;background:linear-gradient(to bottom, transparent 40%, hsl(210,11.1%,3.53%) 100%);"></div>
-  </div>
-
-  <div class="content">
+---
+title: "EigenCloud Under the Hood: From Restaking to Verifiable Cloud"
+date: 2026-05-19
+url: "/blog/eigenlayer-end-to-end.html"
+year: "2026"
+read: "15 min read"
+topics: ["EigenLayer", "Restaking", "AVS", "Ethereum"]
+cover: "images/eigenlayer-e2e-header.png"
+coverAlt: "EigenLayer End to End"
+xPost: "https://x.com/megaparsa/status/2059185807072596368"
+math: true
+---
 
     <p class="lead">Sometimes I dive deep into different protocols during my free time. This time, it's EigenCloud or EigenLayer itself. I want to share what I captured and understood during my R&D on this protocol, and how I'm using it in my own protocol. This article is for technical builders who want to explore EigenLayer, understand its architecture, or prepare for audit competitions related to it. Think of it as an EigenCloud / EigenLayer 101.</p>
 
@@ -247,7 +18,7 @@
     <p>By the end, you should have a strong and precise big-picture understanding of the protocol.</p>
     <p>Covering every component is outside the scope of this article, but the most important parts are included.</p>
 
-    <h2><span class="num">01</span>The Pitch: Renting Trust</h2>
+    <h2 id="the-pitch-renting-trust">The Pitch: Renting Trust</h2>
     <p>Imagine you're building a new oracle. Or a bridge, a data-availability layer, a co-processor, a fast-finality gadget, any service where users have to trust that you'll do the right thing.</p>
     <p>You have a problem that has nothing to do with your actual product: before anyone can rely on you, you need to be expensive to corrupt.</p>
     <div class="pullquote">That's what cryptoeconomic security is. It's not a feature you code! it's a pile of money standing behind your promises, arranged so that cheating costs more than it pays.</div>
@@ -268,7 +39,7 @@
     <p>EigenLayer is growing into EigenCloud: not just rented security, but a verifiable cloud where the compute, the data, and the dispute resolution all come with that same cryptoeconomic guarantee baked in.</p>
     <p>This article walks the whole stack, from the restaking primitive at the bottom to the verifiable cloud at the top, contract by contract, the way it actually fits together :)</p>
 
-    <h2><span class="num">02</span>Restaking, Actually</h2>
+    <h2 id="restaking-actually">Restaking, Actually</h2>
     <p>So what is restaking? Strip away the jargon and it's almost embarrassingly simple: your staked ETH does a second job.</p>
     <p>You've already locked ETH to help secure Ethereum and earn staking rewards.</p>
     <p>Restaking says: while it's sitting there anyway, point it at my service too, and earn a bit more for taking on a bit more risk.</p>
@@ -286,13 +57,12 @@
     <p>You delegate to them, they do the labor, your stake is what's on the hook if they cheat.</p>
     <p>And one operator doesn't serve just one service, they take your stake and put it behind many services at once.</p>
     <p>That last bit is where intuition usually breaks, so look at it directly:</p>
-    <img src="images/restaking-fan-diagram.png" alt="Restaking fan diagram" style="width:100%;border-radius:10px;margin:16px 0;">
+    <img src="images/restaking-fan-diagram.png" alt="Restaking fan diagram" width="679" height="267" loading="lazy">
     <p>Notice what the fan does not mean: it is one pool of 100 ETH, drawn three times, not 300 ETH of security.</p>
     <p>The same stake stands behind all three services simultaneously.</p>
     <p>This is why "restaking" is the right word: the stake is reused, not duplicated.</p>
 
-    <div class="callout insight">
-      <div class="callout-label">Key Insight</div>
+    <div class="callout">
       Security is not an amount of money. It's a cost of attack. A service is "secure" only if corrupting it costs the attacker more than they'd gain.
     </div>
 
@@ -303,13 +73,13 @@
     <p>The security is the threat of that loss, not the ETH itself.</p>
     <p>So when you see a headline like "EigenCloud secures ~$20B"</p>
     <p>be suspicious of the framing.</p>
-    <img src="images/eigenlayer-tvl-diagram.jpeg" alt="EigenLayer TVL diagram" style="width:100%;border-radius:10px;margin:16px 0;">
+    <img src="images/eigenlayer-tvl-diagram.jpeg" alt="EigenLayer TVL diagram" width="680" height="383" loading="lazy">
     <p>That number is the total stake in the system, but as the diagram showed, the same stake is shared across many services.</p>
     <p>The honest question is never "how much stake exists?" It's "how much slashable stake is allocated to this specific service, and is that more than what an attacker stands to gain by breaking it?"</p>
     <p>A service backed by ~$20B of shared stake (at the peak) might have only a sliver actually allocated to it, and if that sliver is worth less than the prize, it isn't secure, no matter how big the headline number is.</p>
     <p>Even DefiLlama hedges this number: by default they don't fully count restaked ETH, to avoid double-counting it against the staking protocols it came from.</p>
 
-    <h2><span class="num">03</span>The Core Contracts: Three Jobs, One Hub</h2>
+    <h2 id="the-core-contracts-three-jobs-one-hub">The Core Contracts: Three Jobs, One Hub</h2>
     <p>Everything in the last section, staking, delegating, slashing</p>
     <p>has to live somewhere onchain.</p>
     <p>And when you actually open the EigenLayer repo, the thing that surprises people is how few contracts matter.</p>
@@ -323,7 +93,7 @@
     <p>distribute rewards to the stakers and operators doing the work. Capital, trust, economics.</p>
     <p>That's the whole protocol in three words.</p>
     <p>Here's how those three jobs map onto the system, with the actors plugged in:</p>
-    <img src="images/eigenlayer-core-layers.png" alt="EigenLayer Core Layers" style="width:100%;border-radius:10px;margin:16px 0;">
+    <img src="images/eigenlayer-core-layers.png" alt="EigenLayer Core Layers" width="680" height="393" loading="lazy">
     <p>The shape worth noticing: the staker plugs into capital, the operator into trust, the AVS into trust, but none of them reaches directly into anyone else's layer.</p>
     <p>Everything routes through the middle.</p>
     <p>That middle layer isn't just a part of the system, it's the part every other part has to talk to.</p>
@@ -337,7 +107,7 @@
     <p>The economics layer is a single contract, <code>RewardsCoordinator</code>, and it's refreshingly boring: AVSs deposit rewards, it builds a Merkle tree of who's owed what, and stakers and operators claim their slice.</p>
     <p>No streaming, no per-block accrual, just periodic batches and claims.</p>
     <p>Wire those five together and you get the actual machine:</p>
-    <img src="images/eigenlayer-contracts-diagram.png" alt="EigenLayer Contracts Diagram" style="width:100%;border-radius:10px;margin:16px 0;">
+    <img src="images/eigenlayer-contracts-diagram.png" alt="EigenLayer Contracts Diagram" width="680" height="407" loading="lazy">
     <p>Trace the labels once and the design clicks.</p>
     <p>Both capital paths push deposit shares up into <code>DelegationManager</code> that single accounting unit is the only thing the hub cares about, regardless of which front door the stake came through.</p>
     <p>From there the hub forks exactly along the layer boundary: it hands allocatable stake left to <code>AllocationManager</code> (where the operator commits it to specific services) and exposes stake data right to <code>RewardsCoordinator</code> (which uses it to figure out who's owed what).</p>
@@ -348,7 +118,7 @@
     <p>Which is the perfect place to stop, because how that one number deletes the right amount of value, not too much, not too little, across multiple services at once, is its own beautiful piece of math.</p>
     <p>That's the next section.</p>
 
-    <h2><span class="num">04</span>From Stake to Slash: The Math That Makes It Cheap</h2>
+    <h2 id="from-stake-to-slash-the-math-that-makes-it-cheap">From Stake to Slash: The Math That Makes It Cheap</h2>
     <p>Here's a problem that sounds trivial and isn't. An operator misbehaves.</p>
     <p>They had fifty thousand stakers delegated to them.</p>
     <p>You need to reduce every one of those stakers' balances by, say, 13%.</p>
@@ -365,7 +135,7 @@
     <p>Think of an operator's stake in a given asset as a single bar, their total slashable capacity, which starts at 100%.</p>
     <p>The operator carves that bar into allocations: this slice backs AVS #1, that slice backs AVS #2, the rest is free. When an AVS slashes, it can only eat into its own slice, and only by the fraction it asks for (wadsToSlash).</p>
     <p>Here's the picture:</p>
-    <img src="images/eigenlayer-magnitude-slash.png" alt="Magnitude and Slash diagram" style="width:100%;border-radius:10px;margin:16px 0;">
+    <img src="images/eigenlayer-magnitude-slash.png" alt="Magnitude and Slash diagram" width="664" height="210" loading="lazy">
     <p>Now the math. Everything below uses WAD = 1e18, which is just how Solidity writes the number 1.0 when it has no decimals.</p>
     <p>so "p / WAD" means "p as a fraction between 0 and 1."</p>
     <p>Start with the identity that makes slashing free.</p>
@@ -380,9 +150,9 @@
     <div class="math-block">$$\Delta m \;=\; \frac{m \cdot p}{\text{WAD}}, \qquad m' = m - \Delta m, \qquad M' = M - \Delta m$$</div>
     <p>That's the only state the slash writes. The new exchange rate is simply the new total magnitude:</p>
     <div class="math-block">$$\text{slashingFactor}' \;=\; M' \;=\; M\left(1 - \frac{m}{M}\cdot\frac{p}{\text{WAD}}\right)$$</div>
-    <p>And because every staker's balance is computed through that one factor, lowering it scales all of them by the same ratio in a single stroke — this is the O(1) payoff:</p>
+    <p>And because every staker's balance is computed through that one factor, lowering it scales all of them by the same ratio in a single stroke. This is the O(1) payoff:</p>
     <div class="math-block">$$\text{withdrawable}' \;=\; \text{withdrawable}\;\times\;\frac{M'}{M}$$</div>
-    <p>Finally, the bound that the diagram was really about. The most any delegator can lose to a single AVS is capped by how much the operator allocated to it — slash everything (p = WAD) and you still only reach that one slice:</p>
+    <p>Finally, the bound that the diagram was really about. The most any delegator can lose to a single AVS is capped by how much the operator allocated to it. Slash everything (p = WAD) and you still only reach that one slice:</p>
     <div class="math-block">$$\frac{\Delta\,\text{stake}}{\text{stake}} \;=\; \frac{m}{M}\cdot\frac{p}{\text{WAD}} \;\le\; \frac{m}{M}$$</div>
     <p>Two pieces of bookkeeping make this honest.</p>
     <p>The first is <code>depositScalingFactor</code>, that per staker correction in the first equation.</p>
@@ -396,7 +166,7 @@
     <p>That's the engine.</p>
     <p>Capital becomes shares, shares become magnitude, magnitude is what gets deleted, all without ever looping over a staker!</p>
 
-    <h2><span class="num">05</span>Middleware and AVS Design: Where the Trust Actually Lives</h2>
+    <h2 id="middleware-and-avs-design-where-the-trust-actually-lives">Middleware and AVS Design: Where the Trust Actually Lives</h2>
     <p>Everything so far has been EigenLayer core: the contracts Anthropic, sorry, the contracts EigenLayer ships and maintains. But notice something missing.</p>
     <p>Nothing in core knows what your AVS does.</p>
     <p>Core doesn't know your service is an oracle, doesn't know what counts as misbehavior, doesn't know when to call <code>slashOperator</code>.</p>
@@ -407,14 +177,13 @@
     <p>This is the code the AVS team writes and deploys, sitting between the off-chain work your operators actually do and the core contracts that hold their stake.</p>
     <p>It is the loan officer between the bank and the business: it knows the borrower, judges performance, and is the one who walks into the bank and says "slash this operator"</p>
 
-    <div class="callout warning">
-      <div class="callout-label">Critical</div>
+    <div class="callout">
       The real trust assumptions of any AVS do not live in EigenLayer. They live in middleware nobody audited as carefully.
     </div>
 
     <p>Most teams do not write this from scratch.</p>
     <p>They fork eigenlayer-middleware, a reference implementation, and the same handful of contracts show up almost everywhere:</p>
-    <img src="images/eigenlayer-avs-middleware.jpeg" alt="EigenLayer AVS Middleware: the full flow" style="width:100%;border-radius:10px;margin:16px 0;">
+    <img src="images/eigenlayer-avs-middleware.jpeg" alt="EigenLayer AVS Middleware: the full flow" width="680" height="349" loading="lazy">
     <p>Read it as a journey an operator takes.</p>
     <p>They register through <code>RegistryCoordinator</code>, the front desk that writes them into three record keepers: <code>StakeRegistry</code> (how much stake backs them, snapshotted over time), <code>BLSApkRegistry</code> (their BLS public key, so signatures can be aggregated and checked), and <code>IndexRegistry</code> (their position in the operator ordering, which lets the system refer to operators by cheap bitmaps instead of addresses).</p>
     <p>Then they go to work. When the service needs a decision signed off, operators sign it, an off-chain aggregator combines those signatures into one, and that aggregate hits <code>BLSSignatureChecker</code>, which verifies it against the keys and stake in the registries.</p>
@@ -436,13 +205,13 @@
     <p>Step back and the full shape is visible: core holds the money and runs the math, middleware encodes what your service means and when to punish, and the off-chain layer does the real work.</p>
     <p>The trust flows down through all three, and it is only as strong as the weakest, which is almost never core.</p>
 
-    <h2><span class="num">06</span>EigenCloud on Top: What You Actually Build</h2>
+    <h2 id="eigencloud-on-top-what-you-actually-build">EigenCloud on Top: What You Actually Build</h2>
     <p>Everything until now was the substrate: rent trust, allocate stake, slash provable misbehavior.</p>
     <p>Useful, but raw. It is the equivalent of AWS in the year it only rented you bare servers.</p>
     <p>The reason AWS took over the world was not the servers, it was everything that came after: S3 for storage, Lambda for functions, a catalog of services you could snap together without thinking about the metal underneath. EigenCloud is that same growth applied to trust.</p>
     <p>It takes the restaking primitive and wraps it in developer products, so you can build a verifiable application without ever touching a magnitude or writing a ServiceManager.</p>
     <p>There are three of them, and the cleanest way to hold them in your head is as the verifiable mirror of the cloud stack you already know:</p>
-    <img src="images/eigencloud-stack.png" alt="EigenCloud Stack" style="width:100%;border-radius:10px;margin:16px 0;">
+    <img src="images/eigencloud-stack.png" alt="EigenCloud Stack" width="680" height="448" loading="lazy">
     <p>Read the stack bottom to top and the whole article snaps into one picture. The purple bar is everything from sections 2 through 5: the same rented trust, the same slashing.</p>
     <p>The three boxes above it are not new security models, they are just specialized ways to spend that trust.</p>
     <p>And the top row is what people actually ship!</p>
@@ -469,7 +238,7 @@
 
     <div class="pullquote">It is AWS, except the platform itself is something you do not have to trust.</div>
 
-    <h2><span class="num">07</span>Why It Matters</h2>
+    <h2 id="why-it-matters">Why It Matters</h2>
     <p>Step back from the contracts for a second and look at what actually happened across this article.</p>
     <p>We started with a pile of staked ETH doing one job, securing Ethereum.</p>
     <p>We ended with a cloud platform where you can run an AI model, store its output, and have a network of strangers financially guarantee none of it was faked.</p>
@@ -492,33 +261,3 @@
     <p>The verifiable cloud is here.</p>
     <p>The interesting part is no longer how it works.</p>
     <p>It is what you decide to build on it!</p>
-
-    <div style="margin-top:48px;padding:20px 24px;border:1px solid rgba(255,255,255,0.08);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
-      <div>
-        <div style="font-size:11px;font-weight:600;color:#6b6b75;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">Originally published on</div>
-        <div style="font-size:14px;color:#a1a1a8;">Read the full thread on X</div>
-      </div>
-      <a href="https://x.com/megaparsa/status/2059185807072596368" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:#ededed;color:hsl(210,11.1%,3.53%);font-size:13px;font-weight:600;padding:8px 16px;border-radius:8px;white-space:nowrap;flex-shrink:0;transition:opacity 0.15s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-        View on X
-      </a>
-    </div>
-
-  </div>
-
-</div>
-<script>
-  const lb = document.getElementById('lightbox');
-  const lbImg = document.getElementById('lightbox-img');
-  document.querySelectorAll('.content img').forEach(img => {
-    img.addEventListener('click', () => {
-      lbImg.src = img.src;
-      lbImg.alt = img.alt;
-      lb.classList.add('open');
-    });
-  });
-  lb.addEventListener('click', () => lb.classList.remove('open'));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
-</script>
-</body>
-</html>

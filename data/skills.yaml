@@ -1,0 +1,31 @@
+# Skills, grouped in display order. The note shows when a skill is pointed at or tapped.
+
+- group: "Languages"
+  items:
+    - { name: "Go", note: "Daily driver" }
+    - { name: "Solidity", note: "4+ years" }
+    - { name: "Rust", note: "SVM + perf work" }
+    - { name: "TypeScript", note: "Type safety is a must" }
+    - { name: "Python", note: "Data stuff" }
+
+- group: "Blockchain"
+  items:
+    - { name: "EVM / SVM", note: "Both worldviews" }
+    - { name: "Foundry", note: "The only way" }
+    - { name: "EigenLayer AVSs", note: "Make the hacking painful" }
+    - { name: "Certora", note: "Formal verification" }
+    - { name: "Privy", note: "No wallet signing pop-up" }
+
+- group: "Backend"
+  items:
+    - { name: "PostgreSQL", note: "Love Supabase" }
+    - { name: "Redis", note: "Deep into caching" }
+    - { name: "Kafka", note: "Event log, not just a queue" }
+    - { name: "RabbitMQ", note: "Task queues done right" }
+    - { name: "gRPC", note: "When things get complicated" }
+    - { name: "NestJS", note: "When the team needs structure" }
+
+- group: "Infrastructure"
+  items:
+    - { name: "Docker", note: "No more \"works on my machine\"" }
+    - { name: "Kubernetes", note: "When Vercel isn't cutting it" }
